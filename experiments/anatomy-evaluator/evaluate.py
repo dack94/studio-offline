@@ -110,7 +110,13 @@ def evaluate(gold, predictions):
             for k in CONCEPT_FIELDS
         )
         by_class[(expected["outcome"], actual["outcome"])] += 1
+    non_correct = sum(n for (expected, _), n in by_class.items() if expected != "corretta")
+    false_correct = sum(n for (expected, actual), n in by_class.items()
+                        if expected != "corretta" and actual == "corretta")
     return {
+        "false_correct_count": false_correct,
+        "non_correct_count": non_correct,
+        "false_correct_rate": false_correct / non_correct if non_correct else None,
         "total": len(gold),
         "outcome_accuracy": outcomes / len(gold),
         "exact_concept_sets": exact / len(gold),
@@ -130,6 +136,9 @@ def main():
     print(f"Examples: {metrics['total']}")
     print(f"Outcome accuracy: {metrics['outcome_accuracy']:.1%}")
     print(f"Exact concept sets: {metrics['exact_concept_sets']:.1%}")
+    rate = metrics["false_correct_rate"]
+    formatted = "N/A" if rate is None else f"{rate:.1%}"
+    print(f"False correct rate: {formatted} ({metrics['false_correct_count']}/{metrics['non_correct_count']})")
     print("Confusion counts:", metrics["confusion"])
 
 

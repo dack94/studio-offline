@@ -17,6 +17,21 @@ def case(case_id="case-1", outcome="corretta"):
 
 
 class BenchmarkIntegrityTests(unittest.TestCase):
+    def test_false_correct_rate(self):
+        gold = [case("one"), case("two"), case("three")]
+        gold[0]["expected"] = {"correct": [], "missing": ["A"], "incorrect": [], "outcome": "errata"}
+        gold[1]["expected"] = {"correct": ["A"], "missing": ["B"], "incorrect": [], "outcome": "parziale"}
+        predictions = [case("one"), gold[1], case("three")]
+        metrics = evaluate(gold, predictions)
+        self.assertEqual(metrics["false_correct_count"], 1)
+        self.assertEqual(metrics["non_correct_count"], 2)
+        self.assertEqual(metrics["false_correct_rate"], 0.5)
+
+    def test_false_correct_rate_undefined_without_negative_cases(self):
+        metrics = evaluate([case()], [case()])
+        self.assertIsNone(metrics["false_correct_rate"])
+        self.assertEqual(metrics["non_correct_count"], 0)
+
     def test_matching_predictions(self):
         g = case()
         p = {"case_id": "case-1", "predicted": g["expected"]}
